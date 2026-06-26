@@ -1,0 +1,44 @@
+# exams/forms.py
+from django import forms
+from .models import Student, Teacher, Classroom
+
+# 1. فرم آپلود اکسل (برای ایمپورت‌ها)
+class ExcelUploadForm(forms.Form):
+    file = forms.FileField(
+        label='فایل اکسل (.xlsx)', 
+        widget=forms.FileInput(attrs={'class': 'form-control', 'accept': '.xlsx'})
+    )
+
+# 2. فرم ویرایش دانش‌آموز
+class StudentForm(forms.ModelForm):
+    class Meta:
+        model = Student
+        fields = ['first_name', 'last_name', 'student_id', 'classroom']
+        labels = {
+            'first_name': 'نام',
+            'last_name': 'نام خانوادگی',
+            'student_id': 'کد دانش‌آموزی',
+            'classroom': 'کلاس',
+        }
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'student_id': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}), 
+            'classroom': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+# 3. فرم ویرایش دبیر
+class TeacherForm(forms.ModelForm):
+    class Meta:
+        model = Teacher
+        fields = ['first_name', 'last_name', 'personnel_code']
+        labels = {
+            'first_name': 'نام',
+            'last_name': 'نام خانوادگی',
+            'personnel_code': 'کد پرسنلی',
+        }
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'personnel_code': forms.TextInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
+        }

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block page_title %}مدیریت دبیر{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card bg-dark text-white shadow">
+            <div class="card-header">
+                <h4>
+                    {% if form.instance.pk %}ویرایش اطلاعات دبیر{% else %}افزودن دبیر جدید{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">ذخیره</button>
+                        <a href="{% url 'exams:teacher_list' %}" class="btn btn-secondary">بازگشت</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}جزئیات آزمون: {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    
+    <!-- 1. هدر و اطلاعات کلی -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📋 {{ exam.title }}</h5>
+            <span class="badge bg-light text-dark">{{ exam.date|date:"Y/m/d" }}</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <strong>درس:</strong> {{ exam.subject.name }}
+                </div>
+                <div class="col-md-4">
+                    <strong>کلاس:</strong>
+                    {% with first_class=exam.classrooms.all|first %}
+                        {% if first_class %}{{ first_class.name }}{% else %}-{% endif %}
+                    {% endwith %}
+                </div>
+                <div class="col-md-4">
+                    <strong>دبیر:</strong> {{ exam.subject.teacher.last_name }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. نوار ابزار عملیاتی (Action Bar) -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <a href="{% url 'exams:import-questions' exam.id %}" class="btn btn-outline-primary w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> 1. ایمپورت سوالات (Excel)
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'exams:exam_pdf' exam.id %}" class="btn btn-primary" target="_blank">
+                دانلود پاسخبرگ
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'exams:exam_scan' exam.id %}" class="btn btn-outline-success w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-qr-code-scan me-2"></i> 3. اسکن پاسخبرگ‌ها
+            </a>
+        </div>
+        <div class="col-md-3">
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'exams:exam_edit' exam.id %}" class="btn btn-outline-secondary w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-pencil-square me-2"></i> ویرایش آزمون
+            </a>
+            {% endif %}
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-outline-warning w-100 h-100 d-flex align-items-center justify-content-center">
+                <i class="bi bi-card-checklist me-2"></i> 4. تصحیح و نمرات
+            </a>
+        </div>
+    </div>
+
+    <!-- 3. لیست سوالات -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h6 class="mb-0">لیست سوالات طراحی شده</h6>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>مبحث / عنوان سوال</th>
+                        <th style="width: 100px;">بارم</th>
+                        <th style="width: 120px;">خطوط پاسخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in exam.questions.all %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ q.topic }}</strong>
+                            {% if q.text %}
+                            <br><small class="text-muted">{{ q.text|truncatechars:80 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ q.score }}</td>
+                        <td>{{ q.answer_lines }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">
+                            هنوز سوالی ثبت نشده است. از دکمه "ایمپورت سوالات" استفاده کنید.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% if exam.questions.all %}
+                <tfoot>
+                    <tr class="table-light">
+                        <td colspan="2" class="text-end"><strong>مجموع بارم:</strong></td>
+                        <td colspan="2"><strong>{{ exam.questions.all|length }} سوال</strong></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. وضعیت پاسخبرگ‌ها -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-info text-white">
+            <h6 class="mb-0">پاسخبرگ‌های دریافتی</h6>
+        </div>
+        <div class="card-body">
+            {% if answer_sheets %}
+                <div class="alert alert-success">
+                    تاکنون {{ answer_sheets.count }} پاسخبرگ برای این آزمون اسکن شده است.
+                    <a href="{% url 'exams:grade_exam' exam.id %}" class="alert-link">مشاهده جزئیات</a>
+                </div>
+            {% else %}
+                <div class="alert alert-secondary">
+                    هنوز هیچ پاسخبرگی اسکن نشده است.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

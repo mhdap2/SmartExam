@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>لیست دبیران</h3>
+    <div>
+        {% if request.user.is_superuser or request.user.is_staff %}
+        <a href="{% url 'exams:import_teachers' %}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> ایمپورت اکسل
+        </a>
+        <form action="{% url 'exams:delete-all-teachers' %}" method="POST" class="d-inline" onsubmit="return confirm('آیا مطمئن هستید؟ تمام دبیران حذف خواهند شد!');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> حذف همه
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead><tr><th>نام</th><th>کد پرسنلی</th><th>اقدام</th></tr></thead>
+    <tbody>
+    {% for t in teachers %}
+        <tr>
+            <td>{{ t.first_name }} {{ t.last_name }}</td>
+            <td>{{ t.personnel_code }}</td>
+            <td>
+                {% if request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'exams:edit-teacher' pk=t.pk %}" class="btn btn-sm btn-primary">ویرایش</a>
+                <button type="button" class="btn btn-sm btn-warning change-pwd-btn" data-url="{% url 'exams:change-teacher-password' pk=t.pk %}" data-name="{{ t.first_name }} {{ t.last_name }}">تغییر رمز</button>
+                <form action="{% url 'exams:delete-teacher' pk=t.pk %}" method="POST" class="d-inline" onsubmit="return confirm('حذف؟');">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger">حذف</button>
+                </form>
+                {% else %}
+                <!-- Non-admins: only show name and personnel code, no actions -->
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3">دبیر یافت نشد.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePwdModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تغییر رمز برای <span id="cp-name"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="changePwdForm" method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label">رمز جدید</label>
+                        <input name="password" type="password" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">تکرار رمز</label>
+                        <input name="password2" type="password" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const modalEl = document.getElementById('changePwdModal');
+    const bsModal = new bootstrap.Modal(modalEl);
+    document.querySelectorAll('.change-pwd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const url = btn.getAttribute('data-url');
+            const name = btn.getAttribute('data-name');
+            document.getElementById('cp-name').textContent = name;
+            const form = document.getElementById('changePwdForm');
+            form.action = url;
+            bsModal.show();
+        });
+    });
+});
+</script>
+{% endblock %}

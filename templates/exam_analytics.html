@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h3>آمار و تحلیل آزمون: {{ exam.title }}</h3>
+  <p class="text-muted">تاریخ: {{ exam.date|date:'Y/m/d' }}</p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <canvas id="pqChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">پیشنهادهای آموزشی (خودکار)</div>
+    <div class="card-body">
+      {% if recommendations %}
+        <ul>
+          {% for r in recommendations %}
+            <li>{{ r }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted">پیشنهادی یافت نشد.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">جزئیات هر سوال</div>
+    <div class="card-body">
+        <table class="table table-sm">
+        <thead>
+          <tr><th>سوال</th><th>میانگین مصحح1</th><th>میانگین مصحح2</th><th>میانگین مصحح3</th><th>تعداد</th><th>انحراف معیار</th></tr>
+        </thead>
+        <tbody>
+            {% for i in q_labels|length|make_list %}
+              {% comment %} fallback simple indexed loop using forloop.counter0 {% endcomment %}
+            {% endfor %}
+            {% for pq in per_question_recs %}
+            <tr>
+              <td>{{ pq.question.topic }}</td>
+              <td>{{ pq.avg }}</td>
+              <td colspan="4">
+                <strong>درصد میانگین نسبت به بارم:</strong> {{ pq.avg_pct }}%
+                {% if pq.recs %}
+                  <ul class="mb-0">
+                    {% for r in pq.recs %}
+                      <li>{{ r }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">دیدگاه‌های مصححین (نظرات)</div>
+    <div class="card-body">
+      {% for question, comments in comments_by_q %}
+        <h5>{{ question.topic }}</h5>
+        {% if comments %}
+          <ul>
+            {% for c in comments %}
+              <li><strong>سطح {{ c.grader_level }}:</strong> {{ c.comment }} <em class="text-muted">(از: {{ c.by }})</em></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">نظری ثبت نشده است.</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = {{ q_labels|safe }};
+const data1 = {{ stats.1|safe }};
+const data2 = {{ stats.2|safe }};
+const data3 = {{ stats.3|safe }};
+const ctx = document.getElementById('pqChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [
+      { label: 'مصحح 1', data: data1, backgroundColor: 'rgba(13,110,253,0.6)' },
+      { label: 'مصحح 2', data: data2, backgroundColor: 'rgba(0,200,83,0.6)' },
+      { label: 'مصحح 3', data: data3, backgroundColor: 'rgba(255,193,7,0.6)' }
+    ]
+  },
+  options: { responsive: true, scales: { x: { stacked: false }, y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "exam_id": 1,
+  "title": "شیمی1 دیماه",
+  "date": "2025-12-30",
+  "count": 1,
+  "graded_count": 0,
+  "average_total": 0.0,
+  "median_total": 0.0,
+  "min_total": 0.0,
+  "max_total": 0.0,
+  "questions_file": "exam_1_questions.csv"
+}

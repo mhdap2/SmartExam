@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>کارنامه آزمون‌های من</h3>
+<div class="mb-3">
+    <canvas id="studentScoreChart" style="max-width:600px;height:160px;"></canvas>
+</div>
+<div class="mb-2">
+    <a class="btn btn-sm btn-outline-info" href="{% url 'exams:reports_index' %}">گزارش‌های تحلیلی</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>نام آزمون</th>
+            <th>تاریخ</th>
+            <th>نمره کسب شده</th>
+            <th>وضعیت</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sheet in results %}
+        <tr>
+            <td>{{ sheet.exam.title }}</td>
+            <td>{{ sheet.exam.date }}</td>
+            <td>
+                {% if sheet.total_score is not None %}
+                    <span class="badge bg-success">{{ sheet.total_score }}</span>
+                {% else %}
+                    <span class="badge bg-secondary">در حال تصحیح</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if sheet.scanned_image %}
+                    <span class="text-success">پاسخبرگ دریافت شد</span>
+                {% else %}
+                    <span class="text-danger">غایب / برگه آپلود نشده</span>
+                {% endif %}
+            </td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'exams:student_answer_sheet' answer_sheet_id=sheet.id %}">مشاهده گزارش</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">آزمونی یافت نشد.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+fetch('{% url "exams:analytics_data" %}?mode=student', {credentials:'same-origin'})
+    .then(r=>r.json()).then(d=>{
+        const labels = d.labels || [];
+        const totals = d.totals || [];
+        const ctx = document.getElementById('studentScoreChart').getContext('2d');
+        new Chart(ctx, {type:'line', data:{labels:labels, datasets:[{label:'نمره کل',data:totals, borderColor:'rgba(13,110,253,0.8)', backgroundColor:'rgba(13,110,253,0.2)', fill:true}]}, options:{responsive:true}});
+    });
+</script>
+{% endblock %}

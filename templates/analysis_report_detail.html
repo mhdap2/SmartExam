@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h4>گزارش‌ها - {{ ts }}</h4>
+  <a class="btn btn-sm btn-secondary mb-3" href="{% url 'exams:reports_index' %}">بازگشت</a>
+  {% if files %}
+    <table class="table">
+      <thead><tr><th>فایل</th><th>حجم (بایت)</th><th></th></tr></thead>
+      <tbody>
+        {% for f in files %}
+          <tr>
+            <td>{{ f.name }}</td>
+            <td>{{ f.size }}</td>
+            <td><a class="btn btn-sm btn-outline-success" href="{% url 'exams:download_report' ts f.name %}">دانلود</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info">هیچ فایلی یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

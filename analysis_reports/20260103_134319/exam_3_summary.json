@@ -1,0 +1,12 @@
+{
+  "exam_id": 3,
+  "title": "ریاضی11",
+  "date": "2025-12-31",
+  "count": 20,
+  "graded_count": 1,
+  "average_total": 0.9125,
+  "median_total": 0.0,
+  "min_total": 0.0,
+  "max_total": 18.25,
+  "questions_file": "exam_3_questions.csv"
+}

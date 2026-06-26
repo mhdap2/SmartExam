@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>آشتی نمرات - {{ exam.title }} / {{ sheet.student.first_name }} {{ sheet.student.last_name }}</h3>
+        <div>
+            <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-secondary btn-sm">بازگشت</a>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>مبحث</th>
+                        <th>بارم</th>
+                        <th>مصحح1</th>
+                        <th>مصحح2</th>
+                        <th>مصحح3</th>
+                        <th>نمره نهایی (آشتی)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ r.question.topic }}</td>
+                        <td>{{ r.question.score }}</td>
+                        <td>{{ r.s1 }}</td>
+                        <td>{{ r.s2 }}</td>
+                        <td>{{ r.s3 }}</td>
+                        <td>
+                            <input name="final_{{ r.question.id }}" type="number" step="0.25" min="0" max="{{ r.question.score }}" value="{{ r.final }}" class="form-control form-control-sm">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-primary">ذخیره نمرات نهایی</button>
+    </form>
+</div>
+{% endblock %}

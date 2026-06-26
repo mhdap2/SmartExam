@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <h3>روند پیشرفت مباحث - {{ student.first_name }} {{ student.last_name }}</h3>
+  <div class="mb-3">تعداد مباحث گزارش شده: {{ labels|length }}</div>
+  <canvas id="topicChart" width="800" height="400"></canvas>
+  <div class="mt-4">
+    <h5>جزئیات</h5>
+    <table class="table table-sm table-bordered">
+      <thead><tr><th>مبحث</th><th>میانگین دانش‌آموز</th><th>میانگین کلاس</th><th>نمونه‌ها</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.topic }}</td>
+            <td>{{ r.student_avg }}</td>
+            <td>{{ r.class_avg }}</td>
+            <td>{{ r.n }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">داده‌ای برای نمایش وجود ندارد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = JSON.parse('{{ labels_json|escapejs }}');
+const studentData = JSON.parse('{{ student_avgs_json|escapejs }}');
+const classData = JSON.parse('{{ class_avgs_json|escapejs }}');
+const data = {
+  labels: labels,
+  datasets: [
+    { label: 'دانش‌آموز', data: studentData, backgroundColor: 'rgba(54,162,235,0.5)' },
+    { label: 'کلاس', data: classData, backgroundColor: 'rgba(255,99,132,0.5)' }
+  ]
+};
+const config = { type: 'bar', data: data, options: { responsive: true, scales: { y: { beginAtZero: true } } } };
+const ctx = document.getElementById('topicChart').getContext('2d');
+new Chart(ctx, config);
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,27 @@
+
+========================================
+User: 60010752
+  role: TEACHER is_staff: False
+  password matched: True
+  client.login -> True
+  Found denying exam: 2 ریاضی1-دیماه
+  GET /exams/2/grade/ -> 200 /exams/
+  GET /answersheet/2/grade/ -> 200 /exams/
+
+========================================
+User: 62261207
+  role: TEACHER is_staff: False
+  password matched: True
+  client.login -> True
+  Found denying exam: 1 شیمی1 دیماه
+  GET /exams/1/grade/ -> 200 /exams/
+  GET /answersheet/52/grade/ -> 200 /exams/
+
+========================================
+User: 61864207
+  role: TEACHER is_staff: False
+  password matched: True
+  client.login -> True
+  Found denying exam: 2 ریاضی1-دیماه
+  GET /exams/2/grade/ -> 200 /exams/
+  GET /answersheet/2/grade/ -> 200 /exams/

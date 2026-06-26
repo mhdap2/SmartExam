@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>{% if form.instance.pk %}ویرایش{% else %}ایجاد{% endif %} آزمون</h2>
+    <form method="post">
+        {% csrf_token %}
+        <!-- show form-level errors -->
+        {% if form.non_field_errors or form.errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+                {% for field in form.visible_fields %}
+                    {% for err in field.errors %}
+                        <div>{{ field.label }}: {{ err }}</div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- ensure the shamsi_date field is rendered (was missing, causing silent validation failure) -->
+        <div class="mb-3">
+            {{ form.shamsi_date.label_tag }}
+            {{ form.shamsi_date }}
+            {% if form.shamsi_date.errors %}
+                <div class="text-danger small">{{ form.shamsi_date.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <!-- فرم اصلی آزمون -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">مشخصات کلی</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    {{ form.title.label_tag }}
+                    {{ form.title }}
+                </div>
+                <div class="mb-3">
+                    {{ form.subject.label_tag }}
+                    {{ form.subject }}
+                    <div class="form-text">اگر مصحح پیش‌فرض درس تنظیم شده باشد، مصحح1 به صورت خودکار پر می‌شود.</div>
+                </div>
+                <div class="mb-3">
+                    {{ form.classrooms.label_tag }}
+                    {{ form.classrooms }}
+                </div>
+                <div class="row">
+                    {% if user.is_staff or user.is_superuser %}
+                    <div class="col-md-4 mb-3">
+                        {{ form.grader1.label_tag }}
+                        {{ form.grader1 }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.grader2.label_tag }}
+                        {{ form.grader2 }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        {{ form.grader3.label_tag }}
+                        {{ form.grader3 }}
+                    </div>
+                    {% else %}
+                    <div class="col-12">
+                        <div class="alert alert-info small">تنظیم مصحح‌ها فقط برای مدیر/کاربران با دسترسی قابل انجام است.</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- فرم‌ست سوالات -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">طراحی سوالات</div>
+            <div class="card-body">
+                {{ formset.management_form }}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>مبحث سوال</th>
+                            <th>بارم</th>
+                            <th>خطوط پاسخ</th>
+                            <th>حذف؟</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q_form in formset %}
+                            <tr>
+                                <td>{{ q_form.id }} {{ q_form.topic }}</td>
+                                <td>{{ q_form.score }}</td>
+                                <td>{{ q_form.answer_lines }}</td>
+                                <td>{{ q_form.DELETE }}</td>
+                            </tr>
+                            {% if q_form.errors %}
+                                <tr><td colspan="4" class="text-danger">{{ q_form.errors }}</td></tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-lg">ذخیره آزمون</button>
+        <a href="{% url 'exams:exam_list' %}" class="btn btn-outline-secondary">انصراف</a>
+    </form>
+</div>
+{% endblock %}

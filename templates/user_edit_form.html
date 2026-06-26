@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card shadow col-md-6 mx-auto mt-4">
+    <div class="card-header bg-primary text-white">{{ title }}</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success w-100">ذخیره تغییرات</button>
+        </form>
+        <button onclick="history.back()" class="btn btn-secondary w-100 mt-2">انصراف</button>
+    </div>
+</div>
+{% endblock %}

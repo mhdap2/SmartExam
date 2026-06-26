@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>آزمون‌ها</h3>
+        <div>
+            <a href="{% url 'exams:exam_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> ایجاد آزمون
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 text-center align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>عنوان آزمون</th>
+                            <th>کلاس</th>
+                            <th>درس</th>
+                            <th>تاریخ</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exam in exams %}
+                        <tr>
+                            <td><strong>{{ exam.title }}</strong></td>
+                            <td>
+                                {# exam.classrooms is M2M; show first classroom name or list #}
+                                {% with first_class=exam.classrooms.all|first %}
+                                    {% if first_class %}{{ first_class.name }}{% else %}-{% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>{{ exam.subject.name }}</td>
+                            <td>{{ exam.date|date:"Y/m/d" }}</td>
+                            <td>
+                                <a href="{% url 'exams:exam_detail' exam.id %}" class="btn btn-primary btn-sm">
+                                    مدیریت و سوالات
+                                </a>
+                                {% if user.is_staff or user.is_superuser %}
+                                <a href="{% url 'exams:exam_edit' exam.id %}" class="btn btn-secondary btn-sm ms-1">
+                                    ویرایش
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-warning btn-sm text-dark">
+                                    نمرات
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                هیچ آزمونی یافت نشد.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

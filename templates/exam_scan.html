@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>اسکن پاسخبرگ‌ها</h3>
+
+    {% if exam %}
+    <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-outline-primary">لیست نمرات</a>
+    <a href="{% url 'exams:exam_pdf' exam.id %}" class="btn btn-outline-danger">تولید پاسخبرگ (PDF)</a>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="uploadForm" action="{% url 'exams:upload_answer_sheet' exam.id %}">
+        {% csrf_token %}
+        <input type="file" name="file" multiple required>
+        <button class="btn btn-primary" type="submit">بارگذاری (چند فایل)</button>
+    </form>
+    <div id="uploadResult" class="mt-3"></div>
+
+    <script>
+    document.getElementById('uploadForm').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const form = e.target;
+        const fileInput = form.querySelector('input[type=file]');
+        if (!fileInput.files.length) return;
+        const url = form.action;
+        const resultDiv = document.getElementById('uploadResult');
+        resultDiv.innerHTML = '';
+
+        // utility to read CSRF token from cookies
+        function getCookie(name) {
+            const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return v ? v.pop() : '';
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        const submitBtn = form.querySelector('button[type=submit]');
+        if (submitBtn) submitBtn.disabled = true;
+        let completed = 0;
+        const total = fileInput.files.length;
+        let successCount = 0;
+        let barcodeCount = 0;
+        let noBarcodeCount = 0;
+        let noStudentCount = 0;
+        let responsesReceived = 0; // initial upload responses
+        const alreadyExists = []; // collect files that report already_exists
+
+        for (let i=0;i<total;i++){
+            const file = fileInput.files[i];
+            // container
+            const row = document.createElement('div');
+            row.className = 'mb-2';
+            const title = document.createElement('div');
+            title.innerHTML = `<strong>${file.name}</strong> <span class="ms-2" id="status-${i}">در صف ارسال...</span>`;
+            row.appendChild(title);
+
+            // progress bar
+            const progressOuter = document.createElement('div');
+            progressOuter.className = 'progress mt-1';
+            const bar = document.createElement('div');
+            bar.className = 'progress-bar';
+            bar.setAttribute('role', 'progressbar');
+            bar.setAttribute('aria-valuemin', '0');
+            bar.setAttribute('aria-valuemax', '100');
+            bar.style.width = '0%';
+            bar.textContent = '0%';
+            progressOuter.appendChild(bar);
+            row.appendChild(progressOuter);
+
+            // append to resultDiv
+            resultDiv.appendChild(row);
+
+            // prepare xhr
+            const fd = new FormData();
+            fd.append('file', file);
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', url);
+            xhr.withCredentials = true;
+            if (csrftoken) xhr.setRequestHeader('X-CSRFToken', csrftoken);
+
+            // progress
+            xhr.upload.addEventListener('progress', function(e){
+                if (e.lengthComputable){
+                    const pct = Math.round((e.loaded / e.total) * 100);
+                    bar.style.width = pct + '%';
+                    bar.setAttribute('aria-valuenow', pct);
+                    bar.textContent = pct + '%';
+                    document.getElementById('status-'+i).textContent = `در حال آپلود: ${pct}%`;
+                }
+            });
+
+            xhr.addEventListener('load', function(){
+                let data = null;
+                try{
+                    data = JSON.parse(xhr.responseText);
+                }catch(e){
+                    data = {status:'invalid_response', raw: xhr.responseText};
+                }
+
+                const statusEl = document.getElementById('status-'+i);
+                if (xhr.status >= 200 && xhr.status < 300){
+                    if (data && (data.status === 'attached' || data.status === 'attached_legacy' || data.status === 'replaced')){
+                        statusEl.innerHTML = `متصل شد به دانش‌آموز ${data.student_id || '-'} (صفحه ${data.page||'-'})`;
+                        bar.classList.add('bg-success');
+                        bar.style.width = '100%';
+                        bar.textContent = '100%';
+                        successCount += 1;
+                        if (data.status === 'attached' || data.status === 'replaced') barcodeCount += 1;
+                    } else if (data && data.status === 'already_exists'){
+                        statusEl.innerHTML = `پیش‌تر صفحه ${data.page} برای دانش‌آموز ${data.student_id} وجود داشت.`;
+                        bar.classList.add('bg-warning');
+                        // collect and defer replacement until user decision
+                        alreadyExists.push({file: file, index: i, row: row, bar: bar, statusEl: statusEl, student_id: data.student_id, page: data.page, filename: upload.name});
+                    } else if (data && data.status === 'no_student'){
+                        statusEl.innerHTML = `بارکد شناسایی شد اما دانش‌آموز یافت نشد (${data.student_id})`;
+                        bar.classList.add('bg-warning');
+                        noStudentCount += 1;
+                    } else if (data && data.status === 'no_barcode'){
+                        statusEl.innerHTML = `بارکد یافت نشد. فایل ذخیره شد`;
+                        bar.classList.add('bg-info');
+                        noBarcodeCount += 1;
+                    } else if (data && data.status === 'multiple'){
+                        statusEl.innerHTML = `آپلود شد (نتیجه سرور: چندگانه)`;
+                        bar.classList.add('bg-secondary');
+                        successCount += 1;
+                    } else {
+                        statusEl.innerHTML = `پاسخ نامشخص از سرور`;
+                        bar.classList.add('bg-secondary');
+                    }
+                } else {
+                    statusEl.innerHTML = `خطا در سرور: ${xhr.status}`;
+                    bar.classList.add('bg-danger');
+                }
+
+                // initial upload response received
+                responsesReceived += 1;
+                // increment completed (counts states shown). Final summary is shown after replacements if any
+                completed += 1;
+                if (responsesReceived >= total){
+                    if (alreadyExists.length > 0){
+                        // show modal asking to replace all
+                        const modal = new bootstrap.Modal(document.getElementById('replaceModal'));
+                        document.getElementById('replaceCount').textContent = alreadyExists.length;
+                        document.getElementById('replaceAllBtn').onclick = function(){
+                            modal.hide();
+                            // send replace requests sequentially to avoid overloading
+                            let pending = alreadyExists.length;
+                            if (pending === 0){ showSummary(); return; }
+                            alreadyExists.forEach(item => {
+                                const fd2 = new FormData();
+                                fd2.append('file', item.file);
+                                fd2.append('replace', '1');
+                                const xhr2 = new XMLHttpRequest();
+                                xhr2.open('POST', url);
+                                xhr2.withCredentials = true;
+                                if (csrftoken) xhr2.setRequestHeader('X-CSRFToken', csrftoken);
+                                xhr2.onload = function(){
+                                    try{ const d2 = JSON.parse(xhr2.responseText);
+                                        if (xhr2.status>=200 && xhr2.status<300 && (d2.status==='replaced' || d2.status==='attached')){
+                                            item.statusEl.innerHTML = `صفحه جایگزین شد.`; item.bar.classList.remove('bg-warning'); item.bar.classList.add('bg-success'); item.bar.style.width='100%'; item.bar.textContent='100%'; successCount += 1; barcodeCount +=1;
+                                        } else {
+                                            item.statusEl.innerHTML = `خطا در جایگزینی`;
+                                            item.bar.classList.remove('bg-warning'); item.bar.classList.add('bg-danger');
+                                        }
+                                    }catch(e){ item.statusEl.innerHTML='پاسخ نامشخص از سرور'; item.bar.classList.add('bg-secondary'); }
+                                    pending -= 1;
+                                    if (pending <= 0){ if (submitBtn) submitBtn.disabled = false; showSummary(); }
+                                };
+                                xhr2.onerror = function(){ item.statusEl.innerHTML='خطا در ارتباط با سرور'; item.bar.classList.remove('bg-warning'); item.bar.classList.add('bg-danger'); pending -=1; if (pending<=0){ if (submitBtn) submitBtn.disabled=false; showSummary(); } };
+                                xhr2.send(fd2);
+                            });
+                        };
+                        document.getElementById('keepAllBtn').onclick = function(){ modal.hide(); if (submitBtn) submitBtn.disabled = false; showSummary(); };
+                        modal.show();
+                    } else {
+                        if (submitBtn) submitBtn.disabled = false; showSummary();
+                    }
+                }
+            });
+
+            xhr.addEventListener('error', function(){
+                document.getElementById('status-'+i).innerHTML = 'خطا در ارتباط با سرور';
+                bar.classList.add('bg-danger');
+                completed += 1;
+                if (completed >= total){ if (submitBtn) submitBtn.disabled = false; showSummary(); }
+            });
+
+            xhr.send(fd);
+        }
+
+        function showSummary(){
+            const summary = document.createElement('div');
+            summary.className = 'card mt-3';
+            summary.innerHTML = `<div class="card-body">
+                <h5 class="card-title">خلاصه آپلود</h5>
+                <p class="card-text">تعداد فایل‌ها: ${total}</p>
+                <p class="card-text text-success">آپلود موفق: ${successCount}</p>
+                <p class="card-text text-info">بارکد شناسایی شده: ${barcodeCount}</p>
+                <p class="card-text text-warning">بارکد یافت شد اما دانش‌آموز پیدا نشد: ${noStudentCount}</p>
+                <p class="card-text text-secondary">بدون بارکد: ${noBarcodeCount}</p>
+            </div>`;
+            resultDiv.appendChild(summary);
+        }
+    });
+    </script>
+        <!-- Modal: replace existing files -->
+        <div class="modal fade" id="replaceModal" tabindex="-1" aria-labelledby="replaceModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="replaceModalLabel">پرونده‌های تکراری یافت شد</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="replaceText">تعداد فایل‌هایی که قبلاً وجود دارند: <strong id="replaceCount">0</strong></p>
+                        <p>آیا می‌خواهید همهٔ آن‌ها را جایگزین کنید؟</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="keepAllBtn" data-bs-dismiss="modal">خیر، نگه دار</button>
+                        <button type="button" class="btn btn-danger" id="replaceAllBtn">بله، جایگزین کن</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+{% endblock %}

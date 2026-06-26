@@ -1,0 +1,12 @@
+{
+  "exam_id": 4,
+  "title": "فیزیک1 آذرماه",
+  "date": "2026-01-01",
+  "count": 20,
+  "graded_count": 3,
+  "average_total": 0.0,
+  "median_total": 0.0,
+  "min_total": 0.0,
+  "max_total": 0.0,
+  "questions_file": "exam_4_questions.csv"
+}

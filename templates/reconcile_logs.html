@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h3>لاگ‌های آشتی نمرات</h3>
+  <div class="table-responsive mt-3">
+    <table class="table table-striped">
+      <thead><tr><th>زمان</th><th>پاسخ‌برگ</th><th>سوال</th><th>کاربر</th><th>قدیم</th><th>جدید</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td>{{ it.created_at }}</td>
+            <td>{{ it.answer_sheet }}</td>
+            <td>{{ it.question.topic }}</td>
+            <td>{{ it.user }}</td>
+            <td>{{ it.old_value }}</td>
+            <td>{{ it.new_value }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">لاگی یافت نشد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-3">
+    {% if page > 1 %}<a href="?page={{ page|add:'-1' }}" class="btn btn-sm btn-outline-secondary">صفحه قبل</a>{% endif %}
+    <a href="?page={{ page|add:'1' }}" class="btn btn-sm btn-outline-secondary">صفحه بعد</a>
+  </div>
+</div>
+{% endblock %}

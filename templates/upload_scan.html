@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">آپلود پاسخبرگ برای: {{ exam.title }}</div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label>انتخاب تصویر اسکن شده:</label>
+                <input type="file" name="image" class="form-control" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn btn-success">آپلود و پردازش</button>
+        </form>
+        <hr>
+        <p class="text-muted">نکته: سیستم به صورت خودکار بارکد را می‌خواند و شما را به صفحه نمره‌دهی هدایت می‌کند.</p>
+    </div>
+</div>
+{% endblock %}

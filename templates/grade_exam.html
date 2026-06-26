@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <!-- سمت راست: تصویر پاسخبرگ -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">پاسخبرگ: {{ student.first_name }} {{ student.last_name }}</div>
+            <div class="card-body text-center">
+                {% if sheet.scanned_image %}
+                    <img src="{{ sheet.scanned_image.url }}" class="img-fluid" style="max-height: 800px;">
+                {% else %}
+                    <p class="alert alert-warning">تصویری آپلود نشده است.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- سمت چپ: فرم نمره‌دهی -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-success text-white">ثبت نمرات</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for q in questions %}
+                    <div class="mb-2 row">
+                        <label class="col-sm-8 col-form-label">
+                            سوال {{ forloop.counter }} (بارم: {{ q.score }})
+                            <br><small class="text-muted">{{ q.topic }}</small>
+                        </label>
+                        <div class="col-sm-4">
+                            <!-- اگر نمره قبلی هست آن را بگذار، وگرنه خالی -->
+                            <input type="number" step="0.25" name="score_{{ q.id }}" 
+                                   class="form-control" 
+                                   value="{{ existing_scores|get_item:q.id|default:'' }}" 
+                                   max="{{ q.score }}" min="0">
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary w-100 mt-3">ثبت نهایی نمرات</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

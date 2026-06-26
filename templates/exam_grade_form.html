@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main_class %}container-fluid{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div class="row flex-row-reverse" style="height: 90vh;">
+    <script>
+        // When base sidebar is removed by overriding block, expand main content to full width
+        document.addEventListener('DOMContentLoaded', function(){
+            const main = document.getElementById('main-content');
+            if (main){
+                main.classList.remove('col-md-9','ms-sm-auto','col-lg-10');
+                main.classList.add('col-12');
+            }
+        });
+    </script>
+    <!-- ستون چپ: نمایش تصویر پاسخبرگ (چندصفحه‌ای) -->
+    <div class="col-md-9 order-md-1 h-100 p-0 bg-dark text-center overflow-auto" style="border-left: 2px solid #444;">
+        <div class="d-flex flex-column h-100">
+            <div class="p-2 bg-secondary text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <button id="prevPage" class="btn btn-sm btn-light me-1">قبلی</button>
+                    <button id="nextPage" class="btn btn-sm btn-light me-2">بعدی</button>
+                    <button id="zoomOut" class="btn btn-sm btn-light me-1" title="کوچک‌نمایی">-</button>
+                    <button id="zoomIn" class="btn btn-sm btn-light me-1" title="بزرگ‌نمایی">+</button>
+                    <button id="zoomReset" class="btn btn-sm btn-light me-1" title="بازنشانی">۱۰۰%</button>
+                </div>
+                <div class="small">صفحه <span id="pageIndex">1</span> / <span id="pageCount">1</span></div>
+            </div>
+            <div id="pageContainer" class="flex-fill d-flex align-items-start justify-content-center overflow-auto p-2">
+                {% if pages and pages|length > 0 %}
+                    <div id="pageImageWrapper" style="display:inline-block; width:100%;">
+                        <img id="currentPageImg" src="{{ pages.0.scanned_image.url }}" class="img-fluid" style="width:100%; height:auto; max-height: none; display:block;" alt="Answer Page">
+                    </div>
+                {% elif sheet.scanned_image %}
+                    <div id="pageImageWrapper" style="display:inline-block; width:100%;">
+                        <img id="currentPageImg" src="{{ sheet.scanned_image.url }}" class="img-fluid" style="width:100%; height:auto; max-height: none; display:block;" alt="Answer Sheet">
+                    </div>
+                {% else %}
+                    <div class="text-white mt-5">
+                        <h3>تصویری یافت نشد</h3>
+                        <p>برای این دانش‌آموز فایل اسکن شده‌ای آپلود نشده است.</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% if pages and pages|length > 1 %}
+            <div class="p-2 bg-dark text-white small d-flex overflow-auto" id="thumbnails">
+                {% for p in pages %}
+                    {% if p.scanned_image %}
+                        <img data-page="{{ forloop.counter0 }}" src="{{ p.scanned_image.url }}" class="me-2 img-thumbnail" style="height:60px; cursor:pointer;" alt="صفحه {{ p.page_number }}">
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ستون راست: فرم نمره دهی -->
+    <div class="col-md-3 order-md-2 h-100 overflow-auto bg-light p-3">
+        <div class="sticky-top" style="top:10px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-secondary btn-sm">بازگشت به لیست</a>
+            <div class="text-end">
+                <div class="small text-muted">مصححان (Assigned graders)</div>
+                <div class="mt-1">
+                    {% if exam.grader1 %}
+                        {% if user.is_superuser %}
+                            <span class="badge {% if current_level == 1 %}bg-success{% else %}bg-primary{% endif %}">م1: {{ exam.grader1.first_name }} {{ exam.grader1.last_name }}</span>
+                        {% else %}
+                            <span class="badge {% if current_level == 1 %}bg-success{% else %}bg-primary{% endif %}">م1</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary">م1</span>
+                    {% endif %}
+
+                    {% if exam.grader2 %}
+                        {% if user.is_superuser %}
+                            <span class="badge {% if current_level == 2 %}bg-success{% else %}bg-info{% endif %} ms-1">م2: {{ exam.grader2.first_name }} {{ exam.grader2.last_name }}</span>
+                        {% else %}
+                            <span class="badge {% if current_level == 2 %}bg-success{% else %}bg-info{% endif %} ms-1">م2</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary ms-1">م2</span>
+                    {% endif %}
+
+                    {% if exam.grader3 %}
+                        {% if user.is_superuser %}
+                            <span class="badge {% if current_level == 3 %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">م3: {{ exam.grader3.first_name }} {{ exam.grader3.last_name }}</span>
+                        {% else %}
+                            <span class="badge {% if current_level == 3 %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">م3</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-secondary ms-1">م3</span>
+                    {% endif %}
+                </div>
+                <div class="small text-muted mt-1">سطح فعلی: {{ current_level }}</div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body py-2 d-flex align-items-center justify-content-between">
+                {% if user.is_superuser %}
+                    <div>
+                        <h5 class="card-title m-0">{{ student.first_name }} {{ student.last_name }}</h5>
+                        <small class="text-muted">کد: {{ student.student_id }}</small>
+                    </div>
+                {% else %}
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-success"><i class="bi bi-check2-circle"></i></span>
+                        <div>
+                            <div class="fw-bold">پاسخبرگ شناسایی شد</div>
+                            <div class="small text-muted">تشخیص بارکد موفق — اطلاعات خصوصی مخفی است</div>
+                        </div>
+                    </div>
+                {% endif %}
+                {% if user.is_superuser %}
+                    <div class="small text-end text-muted">سطح مصحح: {{ current_level }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <form id="gradeForm" method="post">
+            {% csrf_token %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-primary">
+                        <tr>
+                            <th style="width: 10%;">#</th>
+                            <th>مبحث سوال</th>
+                            <th style="width: 15%;">بارم</th>
+                            <th style="width: 20%;">نمره</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in questions_data %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.obj.topic }}</td>
+                            <td>{{ item.obj.score }}</td>
+                            <td>
+                                    <input type="number" step="0.01" min="0" max="{{ item.obj.score }}"
+                                        name="score_{{ item.obj.id }}"
+                                        value="{{ item.saved_score }}"
+                                        class="form-control form-control-sm score-input"
+                                        style="min-width:90px; max-width:120px; text-align:right;"
+                                        aria-label="نمره سوال {{ forloop.counter }}"
+                                        {% if not can_edit %}disabled aria-disabled="true"{% else %}required{% endif %}
+                                        tabindex="{{ forloop.counter }}">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold">جمع نمرات:</td>
+                            <td id="total-score" class="fw-bold">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            {% if can_edit %}
+                <button type="submit" id="saveBtn" class="btn btn-success w-100 py-2" aria-label="ثبت نمرات">ثبت نمرات و ذخیره</button>
+            {% else %}
+                <div class="alert alert-warning">شما مجوز ویرایش نمرات این آزمون را ندارید.</div>
+            {% endif %}
+        </form>
+        <div id="saveResult" class="mt-2"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // محاسبه خودکار جمع نمرات در سمت کلاینت
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('.score-input');
+        const totalDisplay = document.getElementById('total-score');
+        const form = document.getElementById('gradeForm');
+        const saveBtn = document.getElementById('saveBtn');
+        const saveResult = document.getElementById('saveResult');
+
+        async function submitGrades(e) {
+            e.preventDefault();
+            saveBtn.disabled = true;
+            saveResult.innerHTML = 'در حال ذخیره...';
+
+            const scores = [];
+            inputs.forEach(inp => {
+                const qid = inp.name.replace('score_','');
+                scores.push({question_id: parseInt(qid), value: parseFloat(inp.value) || 0});
+            });
+
+            const url = "{% url 'exams:api_grade_save' exam.id student.student_id %}";
+            const payload = {grader_level: {{ current_level }}, scores: scores};
+
+            try {
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload),
+                    credentials: 'same-origin'
+                });
+                const data = await resp.json();
+                if (resp.ok && data.status === 'ok') {
+                    saveResult.innerHTML = '<div class="alert alert-success">نمرات با موفقیت ذخیره شد.</div>';
+                } else if (data.status === 'forbidden') {
+                    saveResult.innerHTML = '<div class="alert alert-danger">شما اجازه ثبت این نمرات را ندارید.</div>';
+                } else {
+                    saveResult.innerHTML = '<div class="alert alert-warning">خطا هنگام ذخیره‌سازی: '+(data.status||'نامشخص')+'</div>';
+                }
+            } catch (err) {
+                saveResult.innerHTML = '<div class="alert alert-danger">خطا در ارتباط با سرور.</div>';
+            } finally {
+                saveBtn.disabled = false;
+            }
+        }
+
+        form.addEventListener('submit', submitGrades);
+
+        function calcTotal() {
+            let sum = 0;
+            inputs.forEach(inp => {
+                sum += parseFloat(inp.value) || 0;
+            });
+            totalDisplay.textContent = sum;
+        }
+
+        function validateInputElement(inp){
+            const min = parseFloat(inp.min || 0);
+            const max = parseFloat(inp.max || 0);
+            let val = parseFloat(inp.value);
+            if (isNaN(val)) val = 0;
+            // invalid if negative or greater than max
+            if (val < min || (inp.getAttribute('max') !== null && val > max)){
+                inp.classList.add('is-invalid');
+                let feedback = inp.nextElementSibling;
+                if (!feedback || !feedback.classList || !feedback.classList.contains('invalid-feedback')){
+                    feedback = document.createElement('div');
+                    feedback.className = 'invalid-feedback';
+                    inp.parentNode.appendChild(feedback);
+                }
+                feedback.textContent = `مقدار نامعتبر است (باید بین ${min} و ${max} باشد)`;
+            } else {
+                inp.classList.remove('is-invalid');
+                const feedback = inp.parentNode.querySelector('.invalid-feedback');
+                if (feedback) feedback.remove();
+            }
+        }
+
+        inputs.forEach(inp => {
+            inp.addEventListener('input', function(){ calcTotal(); validateInputElement(inp); });
+            // initial validation
+            validateInputElement(inp);
+        });
+        calcTotal(); // محاسبه اولیه
+        // Keyboard navigation: Enter moves to next input (prevent form submit)
+        inputs.forEach((inp, idx) => {
+            inp.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const next = inputs[idx+1];
+                    if (next) {
+                        next.focus();
+                        next.select && next.select();
+                    } else {
+                        // if last, focus save button
+                        saveBtn.focus();
+                    }
+                }
+            });
+        });
+
+        // Page navigation for multi-page answer sheets
+        const pages = {% if pages %}{{ pages|length }}{% else %}0{% endif %};
+        let currentIndex = 0;
+        const pageCountEl = document.getElementById('pageCount');
+        const pageIndexEl = document.getElementById('pageIndex');
+        const currentPageImg = document.getElementById('currentPageImg');
+        const prevBtn = document.getElementById('prevPage');
+        const nextBtn = document.getElementById('nextPage');
+
+        // Zoom controls: set image width (px) based on fit-to-width and zoomLevel
+        let zoomLevel = 1; // 1 == fit-to-width
+        const zoomInBtn = document.getElementById('zoomIn');
+        const zoomOutBtn = document.getElementById('zoomOut');
+        const zoomResetBtn = document.getElementById('zoomReset');
+        const pageContainerEl = document.getElementById('pageContainer');
+
+        function getBaseWidth(){
+            if (!pageContainerEl) return window.innerWidth * 0.9;
+            // leave small padding
+            return Math.max(100, pageContainerEl.clientWidth * 0.96);
+        }
+
+        const pageImageWrapper = document.getElementById('pageImageWrapper');
+        function applyZoom(){
+            if (!currentPageImg || !pageImageWrapper) return;
+            const baseWidth = getBaseWidth();
+            const targetWidth = Math.round(baseWidth * zoomLevel);
+            pageImageWrapper.style.width = targetWidth + 'px';
+            currentPageImg.style.width = '100%';
+            currentPageImg.style.height = 'auto';
+            currentPageImg.style.display = 'block';
+        }
+
+        if (zoomInBtn) zoomInBtn.addEventListener('click', ()=>{ zoomLevel = Math.min(3, +(zoomLevel + 0.1).toFixed(2)); applyZoom(); });
+        if (zoomOutBtn) zoomOutBtn.addEventListener('click', ()=>{ zoomLevel = Math.max(0.5, +(zoomLevel - 0.1).toFixed(2)); applyZoom(); });
+        if (zoomResetBtn) zoomResetBtn.addEventListener('click', ()=>{ zoomLevel = 1; applyZoom(); });
+
+        // Reapply zoom when window resizes or image changes
+        window.addEventListener('resize', function(){ applyZoom(); });
+
+        if (currentPageImg) {
+            currentPageImg.addEventListener('load', function(){
+                // when a new image loads, ensure wrapper fits and zoom applies
+                applyZoom();
+                // ensure container can scroll to top-left so top is visible
+                const pc = document.getElementById('pageContainer');
+                if (pc) { pc.scrollTop = 0; pc.scrollLeft = 0; }
+            });
+        }
+
+        // initial apply
+        applyZoom();
+
+        if (pageCountEl) pageCountEl.textContent = pages;
+
+        function setPage(i) {
+            if (!pages || pages <= 0) return;
+            currentIndex = Math.max(0, Math.min(i, pages-1));
+            pageIndexEl.textContent = currentIndex + 1;
+            // thumbnails hold images with data-page attribute
+            const thumb = document.querySelector('#thumbnails img[data-page="'+currentIndex+'"]');
+            if (thumb && currentPageImg) {
+                currentPageImg.src = thumb.src;
+            }
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', () => setPage(currentIndex-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => setPage(currentIndex+1));
+
+        document.querySelectorAll('#thumbnails img').forEach(img => {
+            img.addEventListener('click', () => {
+                const idx = parseInt(img.getAttribute('data-page'));
+                setPage(idx);
+            });
+        });
+    });
+</script>
+{% endblock %}

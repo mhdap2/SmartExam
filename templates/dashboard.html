@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="text-secondary">داشبورد مدیریت</h3>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">تعداد دانش‌آموزان در کلاس‌ها</div>
+                <div class="card-body">
+                    <canvas id="studentsPerClassChart" height="180"></canvas>
+                </div>
+                <div class="card-footer small text-muted">آخرین بروزرسانی: هم‌اکنون</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">توزیع آزمون‌ها بر حسب درس</div>
+                <div class="card-body">
+                    <canvas id="examsPerSubjectChart" height="180"></canvas>
+                </div>
+                <div class="card-footer small text-muted">صرفا نمایشی</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = {{ chart_labels|safe }};
+        const values = {{ chart_values|safe }};
+
+        const ctx = document.getElementById('studentsPerClassChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'تعداد دانش‌آموزان',
+                    data: values,
+                    backgroundColor: 'rgba(54,162,235,0.6)'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // exams per subject (simple aggregation via server-side rendered data)
+        // we'll reuse labels/values as placeholder; in future populate separately
+        const ctx2 = document.getElementById('examsPerSubjectChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: labels.map((_,i)=>`hsl(${(i*50)%360} 70% 60%)`)
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    </script>
+    <div class="row">
+        <!-- 1. کارت دانش‌آموزان -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card bg-primary text-white h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h6 mb-0">دانش‌آموزان</div>
+                            <div class="display-6 fw-bold">{{ student_count }}</div>
+                        </div>
+                        <div class="fs-1 opacity-25">🎓</div>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between small bg-primary border-0" style="filter: brightness(0.9);">
+                    <a class="text-white stretched-link text-decoration-none" href="{% url 'exams:student_list' %}">مشاهده لیست</a>
+                    <span class="text-white">&laquo;</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. کارت دبیران -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card bg-success text-white h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h6 mb-0">دبیران</div>
+                            <div class="display-6 fw-bold">{{ teacher_count }}</div>
+                        </div>
+                        <div class="fs-1 opacity-25">👨‍🏫</div>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between small bg-success border-0" style="filter: brightness(0.9);">
+                    <a class="text-white stretched-link text-decoration-none" href="{% url 'exams:teacher_list' %}">مشاهده لیست</a>
+                    <span class="text-white">&laquo;</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. کارت مدیریت دروس (جدید) -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card bg-info text-white h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h6 mb-0">دروس تعریف شده</div>
+                            <div class="display-6 fw-bold">{{ subject_count }}</div>
+                        </div>
+                        <div class="fs-1 opacity-25">📚</div>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between small bg-info border-0" style="filter: brightness(0.9);">
+                    <a class="text-white stretched-link text-decoration-none" href="{% url 'exams:subject_list' %}">مدیریت دروس</a>
+                    <span class="text-white">&laquo;</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. کارت آزمون‌ها -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card bg-warning text-dark h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="h6 mb-0">آزمون‌های برگزار شده</div>
+                            <div class="display-6 fw-bold">{{ exam_count }}</div>
+                        </div>
+                        <div class="fs-1 opacity-25">📝</div>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between small bg-warning border-0" style="filter: brightness(0.9);">
+                    <a class="text-dark stretched-link text-decoration-none" href="{% url 'exams:exam_list' %}">مدیریت آزمون‌ها</a>
+                    <span class="text-dark">&laquo;</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- بخش دسترسی سریع (اختیاری) -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">دسترسی سریع</div>
+                <div class="card-body">
+                    <a href="{% url 'exams:create_exam' %}" class="btn btn-outline-primary w-100 mb-2">➕ ایجاد آزمون جدید</a>
+                    <a href="{% url 'exams:subject_list' %}" class="btn btn-outline-secondary w-100">➕ تعریف درس جدید</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

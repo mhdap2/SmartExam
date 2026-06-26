@@ -1,0 +1,12 @@
+{
+  "exam_id": 5,
+  "title": "Demo Exam",
+  "date": "2026-01-02",
+  "count": 10,
+  "graded_count": 0,
+  "average_total": 0.0,
+  "median_total": 0.0,
+  "min_total": 0.0,
+  "max_total": 0.0,
+  "questions_file": "exam_5_questions.csv"
+}

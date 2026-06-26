@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>لیست دروس</h3>
+    <div>
+        <a href="{% url 'exams:subject_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> ایجاد درس جدید
+        </a>
+    </div>
+</div>
+
+<table class="table">
+    <thead><tr><th>نام درس</th><th>کلاس</th><th>دبیر</th><th>اقدام</th></tr></thead>
+    <tbody>
+    {% for s in subjects %}
+        <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.classroom.name|default:"—" }}</td>
+            <td>{% if s.teacher %}{{ s.teacher.first_name }} {{ s.teacher.last_name }}{% else %}&mdash;{% endif %}</td>
+            <td>
+                <a href="{% url 'exams:edit-subject' pk=s.pk %}" class="btn btn-sm btn-primary">ویرایش</a>
+                <form action="{% url 'exams:delete-subject' pk=s.pk %}" method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger">حذف</button>
+                </form>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4">درسی یافت نشد.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

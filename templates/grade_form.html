@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="alert alert-info">
+        <strong>دانش‌آموز:</strong> {{ sheet.student }} | 
+        <strong>آزمون:</strong> {{ sheet.exam.title }} |
+        <strong>شما مصحح شماره:</strong> {{ grader_level }}
+    </div>
+
+    <div class="row">
+        <!-- سمت راست: تصویر اسکن شده -->
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">برگه پاسخ</div>
+                <div class="card-body text-center">
+                    {% if sheet.scanned_image %}
+                        <img src="{{ sheet.scanned_image.url }}" class="img-fluid" style="max-height: 800px;">
+                    {% else %}
+                        <p class="text-muted">تصویری آپلود نشده است.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- سمت چپ: فرم نمره دهی -->
+        <div class="col-md-5">
+            <form method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+                
+                <div class="card">
+                    <div class="card-header bg-success text-white">ثبت نمرات</div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>سوال</th>
+                                    <th>بارم کل</th>
+                                    <th>نمره شما</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for form in formset %}
+                                    <!-- ترفند برای دسترسی به آبجکت سوال مربوط به این فرم -->
+                                    {% with score_obj=form.instance %} 
+                                    <tr>
+                                        <td>
+                                            {{ form.id }}
+                                            {{ score_obj.question.topic }}
+                                        </td>
+                                        <td><span class="badge bg-secondary">{{ score_obj.question.score }}</span></td>
+                                        <td>{{ form.value }}</td>
+                                    </tr>
+                                    {% endwith %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary w-100">ثبت نمرات</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

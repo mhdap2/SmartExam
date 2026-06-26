@@ -1,0 +1,12 @@
+{
+  "exam_id": 6,
+  "title": "زیست شناسی آذر",
+  "date": "2026-01-02",
+  "count": 25,
+  "graded_count": 4,
+  "average_total": 2.2,
+  "median_total": 0.0,
+  "min_total": 0.0,
+  "max_total": 20.75,
+  "questions_file": "exam_6_questions.csv"
+}

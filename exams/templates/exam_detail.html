@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-primary">{{ exam.title }}</h2>
+        <p class="text-muted mb-0">
+            <i class="bi bi-book me-1"></i> درس: {{ exam.subject.name }} | 
+            <i class="bi bi-people me-1"></i> کلاس: {{ exam.classroom.name }} | 
+            <i class="bi bi-calendar me-1"></i> تاریخ: {{ exam.date|date:"Y/m/d" }}
+        </p>
+    </div>
+    <div class="col-md-4 text-start">
+        <a href="{% url 'exams:exam_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-right"></i> بازگشت
+        </a>
+    </div>
+</div>
+
+<!-- ACTION BUTTONS: این قسمت دکمه‌ها را اضافه می‌کند -->
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <h5 class="card-title mb-3 fw-bold">مدیریت آزمون</h5>
+        <div class="d-flex flex-wrap gap-2">
+            <!-- 1. دکمه ایمپورت سوالات -->
+            <a href="{% url 'exams:import-questions' exam.id %}" class="btn btn-primary">
+                <i class="bi bi-file-earmark-spreadsheet"></i> ایمپورت سوالات
+            </a>
+
+            <!-- 2. دکمه تولید PDF -->
+            <a href="{% url 'exams:exam_pdf' exam.id %}" class="btn btn-success">
+                <i class="bi bi-printer"></i> تولید پاسخبرگ (PDF)
+            </a>
+
+            <!-- 3. دکمه اسکن و آپلود -->
+            <a href="{% url 'exams:exam_scan' exam.id %}" class="btn btn-warning text-dark">
+                <i class="bi bi-qr-code-scan"></i> اسکن پاسخبرگ‌ها
+            </a>
+
+            <!-- 4. پنل تصحیح -->
+            <a href="{% url 'exams:grade_exam' exam.id %}" class="btn btn-info text-white">
+                <i class="bi bi-check2-square"></i> پنل تصحیح
+            </a>
+            
+             <!-- 5. خروجی اکسل -->
+            <a href="{% url 'exams:export-grades-excel' exam.id %}" class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-excel"></i> اکسل نمرات
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- لیست سوالات -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-header bg-light fw-bold">
+                <i class="bi bi-list-ol text-primary"></i> سوالات طراحی شده
+            </div>
+            <div class="card-body p-0">
+                {% if questions %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>مبحث</th>
+                                <th>بارم</th>
+                                <th>خط</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in questions %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ q.topic }}</td>
+                                <td><span class="badge bg-secondary">{{ q.score }}</span></td>
+                                <td>{{ q.answer_lines }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-exclamation-circle display-6 d-block mb-2"></i>
+                    هنوز سوالی اضافه نشده است.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- لیست پاسخبرگ‌ها -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-header bg-light fw-bold">
+                <i class="bi bi-files text-success"></i> پاسخبرگ‌های دریافتی ({{ answer_sheets.count }})
+            </div>
+            <div class="card-body p-0">
+                {% if answer_sheets %}
+                <div class="table-responsive" style="max-height: 400px;">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>دانش‌آموز</th>
+                                <th>وضعیت</th>
+                                <th>نمره</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sheet in answer_sheets %}
+                            <tr>
+                                <td>
+                                    {{ sheet.student.first_name }} {{ sheet.student.last_name }}
+                                </td>
+                                <td>
+                                    {% if sheet.graded %}
+                                        <span class="badge bg-success">تصحیح شده</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">جدید</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ sheet.total_score }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                    پاسخبرگی موجود نیست.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

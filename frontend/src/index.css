@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  direction: rtl;
+  text-align: right;
+  background-color: #f3f4f6;
+  font-family: 'Vazirmatn', sans-serif;
+}

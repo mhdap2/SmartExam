@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card mx-auto" style="max-width:800px">
+    <div class="card-header">
+      <h5 class="mb-0">ایجاد آزمون جدید</h5>
+    </div>
+    <div class="card-body">
+      {% if form %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="mb-3">
+            {{ form.title.label_tag }}{{ form.title }}
+            {{ form.title.errors }}
+          </div>
+          <div class="mb-3">
+            {{ form.subject.label_tag }}{{ form.subject }}
+            {{ form.subject.errors }}
+          </div>
+          <div class="mb-3">
+            {{ form.classrooms.label_tag }}{{ form.classrooms }}
+            {{ form.classrooms.errors }}
+            <div class="form-text">می‌توانید چند کلاس را انتخاب کنید.</div>
+          </div>
+          <div class="mb-3 d-flex gap-2">
+            <div class="flex-fill">
+              {{ form.grader1.label_tag }}{{ form.grader1 }}
+              {{ form.grader1.errors }}
+            </div>
+            <div class="flex-fill">
+              {{ form.grader2.label_tag }}{{ form.grader2 }}
+              {{ form.grader2.errors }}
+            </div>
+            <div class="flex-fill">
+              {{ form.grader3.label_tag }}{{ form.grader3 }}
+              {{ form.grader3.errors }}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.date_shamsi.label_tag }}{{ form.date_shamsi }}
+            {{ form.date_shamsi.errors }}
+            <div class="form-text">تاریخ را به شمسی وارد کنید (مثال: ۱۴۰۴-۱۰-۱۰) یا از انتخابگر استفاده کنید.</div>
+          </div>
+          <div class="text-end">
+            <button class="btn btn-primary" type="submit">ایجاد</button>
+            <a href="{% url 'exams:exam-list' %}" class="btn btn-secondary">انصراف</a>
+          </div>
+        </form>
+      {% else %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">عنوان آزمون</label>
+            <input name="title" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">درس</label>
+            <select name="subject" class="form-select" required>
+              <option value="">انتخاب کنید...</option>
+              {% for s in subjects %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">کلاس‌ها (قابلیت انتخاب چندگانه)</label>
+            <select name="classrooms" class="form-select" multiple size="6" required>
+              {% for c in classrooms %}
+              <option value="{{ c.id }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-text">با نگه داشتن Ctrl یا Shift می‌توانید چند کلاس انتخاب کنید.</div>
+          </div>
+          <div class="mb-3 d-flex gap-2">
+            <div class="flex-fill">
+              <label class="form-label">مصحح اول</label>
+              <select name="grader1" class="form-select">
+                <option value="">—</option>
+                {% for t in teachers %}<option value="{{ t.id }}">{{ t.get_full_name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="flex-fill">
+              <label class="form-label">مصحح دوم</label>
+              <select name="grader2" class="form-select">
+                <option value="">—</option>
+                {% for t in teachers %}<option value="{{ t.id }}">{{ t.get_full_name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="flex-fill">
+              <label class="form-label">مصحح سوم</label>
+              <select name="grader3" class="form-select">
+                <option value="">—</option>
+                {% for t in teachers %}<option value="{{ t.id }}">{{ t.get_full_name }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">تاریخ آزمون (شمسی)</label>
+            <input name="date_shamsi" class="form-control" placeholder="۱۴۰۴-۱۰-۱۰">
+            <div class="form-text">فرمت: YYYY-MM-DD (شمسی)</div>
+          </div>
+          <div class="text-end">
+            <button class="btn btn-primary" type="submit">ایجاد</button>
+            <a href="{% url 'exams:exam-list' %}" class="btn btn-secondary">انصراف</a>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

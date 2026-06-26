@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+
+{% block nav-global %}
+  {{ block.super }}
+  <ul class="nav navbar-nav">
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'admin:analysis_reports_admin' %}">گزارش‌های تحلیلی</a>
+    </li>
+  </ul>
+{% endblock %}

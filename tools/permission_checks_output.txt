@@ -1,0 +1,51 @@
+Starting permission checks...
+
+============================================================
+User: 60010752
+  role: TEACHER is_staff: False
+  check_password(60010752): False
+  check_password(60010752new): True
+  client.login -> True
+  GET /login/ -> 200 /login/
+  GET /admin/ -> 200 /admin/login/
+  GET /teacher/dashboard/ -> 200 /teacher/dashboard/
+  Found exam denying access: 2 ریاضی1-دیماه
+  GET /exams/2/ -> 200 /exams/
+  GET /exams/2/scan/ -> 200 /exams/
+  GET /exams/2/generate_pdf/ -> 404 /exams/2/generate_pdf/
+  GET /exams/2/grade/ -> 200 /exams/
+  No answer sheet found for exam 2 to test individual grading URL.
+
+============================================================
+User: 62261207
+  role: TEACHER is_staff: False
+  check_password(62261207): False
+  check_password(62261207new): True
+  client.login -> True
+  GET /login/ -> 200 /login/
+  GET /admin/ -> 200 /admin/login/
+  GET /teacher/dashboard/ -> 200 /teacher/dashboard/
+  Found exam denying access: 1 شیمی1 دیماه
+  GET /exams/1/ -> 200 /exams/
+  GET /exams/1/scan/ -> 200 /exams/
+  GET /exams/1/generate_pdf/ -> 404 /exams/1/generate_pdf/
+  GET /exams/1/grade/ -> 200 /exams/
+  No answer sheet found for exam 1 to test individual grading URL.
+
+============================================================
+User: 61864207
+  role: TEACHER is_staff: False
+  check_password(61864207): False
+  check_password(61864207new): True
+  client.login -> True
+  GET /login/ -> 200 /login/
+  GET /admin/ -> 200 /admin/login/
+  GET /teacher/dashboard/ -> 200 /teacher/dashboard/
+  Found exam denying access: 2 ریاضی1-دیماه
+  GET /exams/2/ -> 200 /exams/
+  GET /exams/2/scan/ -> 200 /exams/
+  GET /exams/2/generate_pdf/ -> 404 /exams/2/generate_pdf/
+  GET /exams/2/grade/ -> 200 /exams/
+  No answer sheet found for exam 2 to test individual grading URL.
+
+Permission checks completed.

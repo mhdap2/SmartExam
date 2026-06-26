@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ title }}</h5>
+                <a href="javascript:history.back()" class="btn btn-sm btn-light text-primary">
+                    <i class="bi bi-arrow-return-right"></i> بازگشت
+                </a>
+            </div>
+            <div class="card-body">
+                
+                {# نمایش پیام‌های سیستم #}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {# بخش راهنمای فایل اکسل #}
+                {% if help_text %}
+                <div class="alert alert-info border-info">
+                    <h6 class="alert-heading fw-bold"><i class="bi bi-info-circle"></i> راهنمای فایل اکسل:</h6>
+                    <hr>
+                    <div class="small">
+                        {{ help_text|safe }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" class="mt-4">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_file" class="form-label fw-bold">انتخاب فایل اکسل (.xlsx)</label>
+                        <input type="file" name="file" class="form-control form-control-lg" required id="id_file" accept=".xlsx, .xls">
+                        <div class="form-text text-muted">لطفاً فایل را طبق ساختار راهنما آماده و بارگذاری کنید.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cloud-upload"></i> آپلود و پردازش اطلاعات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

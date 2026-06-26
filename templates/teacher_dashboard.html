@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h3>داشبورد دبیر</h3>
+  <div class="mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'password_change' %}">تغییر رمز من</a>
+    <a class="btn btn-sm btn-outline-info ms-2" href="{% url 'exams:reports_index' %}">گزارش‌های تحلیلی</a>
+    <div class="d-inline ms-2">
+      <select id="examFilter" class="form-select form-select-sm">
+        <option value="">All exams</option>
+        {% for row in data %}
+          <option value="{{ row.exam.id }}">{{ row.exam.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  {% if data %}
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <canvas id="examAvgChart"></canvas>
+    </div>
+  </div>
+  <table class="table table-striped">
+    <thead>
+      <tr><th>آزمون</th><th>تاریخ</th><th>تعداد پاسخبرگ</th><th>میانگین نمره</th><th>عملیات</th></tr>
+    </thead>
+    <tbody>
+      {% for row in data %}
+      <tr>
+        <td>{{ row.exam.title }}</td>
+        <td>{{ row.exam.date|date:'Y/m/d' }}</td>
+        <td>{{ row.sheets_count }}</td>
+        <td>{{ row.avg_score|floatformat:2 }}</td>
+        <td>
+          <a class="btn btn-sm btn-primary" href="{% url 'exams:exam_detail' row.exam.id %}">مدیریت</a>
+          <a class="btn btn-sm btn-warning" href="{% url 'exams:grade_exam' row.exam.id %}">مشاهده نمرات</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="alert alert-info">آزمونی مرتبط با شما یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('examAvgChart').getContext('2d');
+let examChart = null;
+
+function fetchAndRender(exam_id){
+  const params = new URLSearchParams();
+  params.set('mode','teacher');
+  if (exam_id) params.set('exam_id', exam_id);
+  fetch('{% url "exams:analytics_data" %}?'+params.toString(), {credentials:'same-origin'})
+    .then(r => r.json())
+    .then(data => {
+      const labels = data.labels || [];
+      const values = data.avgs || [];
+      if (examChart) examChart.destroy();
+      examChart = new Chart(ctx, {type:'bar', data:{labels: labels, datasets:[{label:'میانگین نمره', data: values, backgroundColor:'rgba(13,110,253,0.6)'}]}, options:{indexAxis:'y', responsive:true}});
+    });
+}
+
+document.getElementById('examFilter').addEventListener('change', function(){ fetchAndRender(this.value); });
+// initial load
+fetchAndRender('');
+</script>
+{% endblock %}

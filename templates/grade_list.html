@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>لیست پاسخ‌برگ‌ها - {{ exam.title }}</h3>
+        <div>
+            <a href="{% url 'exams:export-grades-excel' exam.id %}" class="btn btn-outline-success btn-sm">دانلود اکسل</a>
+            <a href="{% url 'exams:exam_list' %}" class="btn btn-secondary btn-sm">بازگشت</a>
+        </div>
+    </div>
+
+    {% if user.is_superuser %}
+    <div class="mb-3">
+        <div class="small text-muted">مصححان اختصاصی:</div>
+        <div class="d-flex gap-2 mt-1">
+            <div>
+                <strong>مصحح اول:</strong>
+                {% if exam.grader1 %}
+                    {{ exam.grader1.first_name }} {{ exam.grader1.last_name }}
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </div>
+            <div>
+                <strong>مصحح دوم:</strong>
+                {% if exam.grader2 %}
+                    {{ exam.grader2.first_name }} {{ exam.grader2.last_name }}
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </div>
+            <div>
+                <strong>مصحح سوم:</strong>
+                {% if exam.grader3 %}
+                    {{ exam.grader3.first_name }} {{ exam.grader3.last_name }}
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>دانش‌آموز</th>
+                        <th>کد دانش‌آموزی</th>
+                        <th>کلاس</th>
+                        <th>وضعیت اسکن</th>
+                        <th>وضعیت تصحیح</th>
+                        <th>مجموع نمره</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sheet in answer_sheets %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <div>{{ sheet.student.first_name }} {{ sheet.student.last_name }}</div>
+                            <div class="small mt-1">
+                                {% if exam.grader1 %}
+                                    {% if user.is_superuser %}
+                                        <span class="badge bg-success">م1</span>
+                                    {% elif user.teacher_profile and exam.grader1.id == user.teacher_profile.id %}
+                                        <span class="badge bg-success">م1</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">م1</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% if exam.grader2 %}
+                                    {% if user.is_superuser %}
+                                        <span class="badge bg-success ms-1">م2</span>
+                                    {% elif user.teacher_profile and exam.grader2.id == user.teacher_profile.id %}
+                                        <span class="badge bg-success ms-1">m2</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-1">م2</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% if exam.grader3 %}
+                                    {% if user.is_superuser %}
+                                        <span class="badge bg-success ms-1">م3</span>
+                                    {% elif user.teacher_profile and exam.grader3.id == user.teacher_profile.id %}
+                                        <span class="badge bg-success ms-1">م3</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-1">م3</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>{{ sheet.student.student_id }}</td>
+                        <td>{{ sheet.student.classroom.name }}</td>
+                        <td>
+                            {% if sheet.pages.count %}
+                                <span class="badge bg-success">اسکن شده ({{ sheet.pages.count }} صفحه)</span>
+                            {% elif sheet.scanned_image %}
+                                <span class="badge bg-success">اسکن شده</span>
+                            {% else %}
+                                <span class="text-muted">فاقد تصویر</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sheet.graded or sheet.total_score %}
+                                <span class="badge bg-success">تصحیح شده</span>
+                            {% else %}
+                                <span class="badge bg-secondary">در انتظار تصحیح</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sheet.total_score %}
+                                <strong>{{ sheet.total_score }}</strong>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if grader_level and grader_level > 0 or user.is_superuser %}
+                                <a href="{% url 'exams:grade_student' sheet.id %}" class="btn btn-sm btn-primary">تصحیح</a>
+                            {% else %}
+                                <span class="text-muted">نیاز به مجوز تصحیح</span>
+                            {% endif %}
+                            <a href="{% url 'exams:exam_detail' exam.id %}" class="btn btn-sm btn-outline-secondary">جزئیات آزمون</a>
+                            {% if user.is_superuser or user.is_staff %}
+                                <a href="{% url 'exams:reconcile_sheet' sheet.id %}" class="btn btn-sm btn-warning">آشتی نمرات</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted">هیچ پاسخ‌برگی یافت نشد.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

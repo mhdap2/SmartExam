@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>گزارش آزمون: {{ exam.title }}</h3>
+<p>دانش‌آموز: {{ sheet.student.first_name }} {{ sheet.student.last_name }} — کد: {{ sheet.student.student_id }}</p>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>سوال</th>
+            <th>بارم</th>
+            <th>مصحح 1</th>
+            <th>کامنت 1</th>
+            <th>مصحح 2</th>
+            <th>کامنت 2</th>
+            <th>مصحح 3</th>
+            <th>کامنت 3</th>
+            <th>نهایی</th>
+            <th>کامنت نهایی</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in q_rows %}
+        <tr>
+            <td>{{ r.question.topic }}</td>
+            <td>{{ r.max_score }}</td>
+            <td>{% if r.score_1 is not None %}{{ r.score_1 }}{% endif %}</td>
+            <td>{{ r.comment_1 }}</td>
+            <td>{% if r.score_2 is not None %}{{ r.score_2 }}{% endif %}</td>
+            <td>{{ r.comment_2 }}</td>
+            <td>{% if r.score_3 is not None %}{{ r.score_3 }}{% endif %}</td>
+            <td>{{ r.comment_3 }}</td>
+            <td>{% if r.score_0 is not None %}{{ r.score_0 }}{% endif %}</td>
+            <td>{{ r.comment_0 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if recommendations %}
+<h4>توصیه‌ها</h4>
+<ul>
+    {% for rec in recommendations %}
+    <li>{{ rec }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<a href="{% url 'exams:student_dashboard' %}" class="btn btn-secondary">بازگشت</a>
+{% endblock %}
